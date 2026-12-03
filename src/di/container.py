@@ -8,13 +8,13 @@ import asyncpg
 from dependency_injector import containers, providers
 
 from src.di.sqlalchemy_asyncpg import AsyncpgSQLAContainer
-from src.di.sqlalchemy_asyncpg import config as pg_config
 from src.domain.interface.author import IAuthorDAO
 from src.domain.interface.book import IBookDAO
 from src.domain.interface.category import ICategoryDAO
 from src.domain.interface.m2m_author_book import IM2MAuthorBookDAO
 from src.domain.interface.m2m_category_book import IM2MCategoryBookDAO
 from src.domain.interface.storage import IStorageDAO
+from src.settings import settings
 from src.vars import PGConnection
 
 from .author import AuthorRepositoryContainer
@@ -37,7 +37,7 @@ class UnitOfWork:
 
     @asynccontextmanager
     async def connection(self) -> AsyncIterator[asyncpg.Connection]:
-        async with self.pg_pool.acquire(timeout=pg_config.POOL_TIMEOUT) as conn:
+        async with self.pg_pool.acquire(timeout=settings.asyncpg.POOL_TIMEOUT) as conn:
             _token = PGConnection.set(conn)
             yield conn
             PGConnection.reset(_token)

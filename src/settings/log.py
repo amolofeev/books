@@ -4,8 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class PodInfo(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="POD_", env_file=".env", extra="ignore")
-    node: str | None = None
-    image: str | None = None
+    node: str
+    image: str
 
 
 class APM(BaseSettings):
@@ -15,14 +15,8 @@ class APM(BaseSettings):
 
 class LogConfig(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="LOG_", env_file=".env", extra="ignore")
-    LEVEL: str = "INFO"
-    FORMATTER: str | None = "json"
-    apm: APM = APM()
-    pod: PodInfo = PodInfo()
-
-    EXTRA: dict = {
-        "pod": pod.model_dump(),
-    }
+    LEVEL: str
+    FORMATTER: str
 
 
 class Metrics:

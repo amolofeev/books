@@ -4,23 +4,11 @@ from typing import Any
 
 import asyncpg
 from dependency_injector import containers, providers
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import ClauseElement
 from sqlalchemy.dialects.postgresql.asyncpg import PGDialect_asyncpg
 
 from src.settings import settings
 
-
-class AsyncpgSqlaConfig(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="ASYNCPG_", env_file=".env", extra="ignore")
-    DSN: str
-    CONNECTION_TIMEOUT: float = 0.200  # 200ms
-    MIN_POOL_SIZE: int = 1
-    MAX_POOL_SIZE: int = 5
-    POOL_TIMEOUT: float = 0.200  # 200ms
-
-
-config = AsyncpgSqlaConfig()
 
 _DIALECT = PGDialect_asyncpg()
 
@@ -28,12 +16,12 @@ _DIALECT = PGDialect_asyncpg()
 async def _init_pg_pool() -> AsyncGenerator[asyncpg.Pool]:
     pool = await asyncpg.create_pool(
         # connection settings
-        dsn=config.DSN,
-        timeout=config.CONNECTION_TIMEOUT,
+        dsn=settings.asyncpg.DSN,
+        timeout=settings.asyncpg.CONNECTION_TIMEOUT,
         connection_class=SQLAConnection,
         # pool settings
-        min_size=config.MIN_POOL_SIZE,
-        max_size=config.MAX_POOL_SIZE,
+        min_size=settings.asyncpg.MIN_POOL_SIZE,
+        max_size=settings.asyncpg.MAX_POOL_SIZE,
         # connection params
         server_settings={
             "application_name": settings.app.NAME,

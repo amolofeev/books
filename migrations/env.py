@@ -9,8 +9,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from src.di.sqlalchemy_asyncpg import config as settings
 from src.infra.db.postgresql import public
+from src.settings import settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -20,10 +20,7 @@ config = context.config
 # This line sets up loggers basically.
 fileConfig(config.config_file_name)
 
-config.set_main_option(
-    "sqlalchemy.url",
-    settings.DSN,
-)
+
 # add your model's MetaData object here
 # for 'autogenerate' support
 # from myapp import mymodel
@@ -53,7 +50,7 @@ def run_migrations_offline():
 
     """
     context.configure(
-        url=DB_CONNECTION_DSN,
+        url=settings.asyncpg.DSN,
         target_metadata=target_metadata,
         literal_binds=True,
         include_schemas=True,
@@ -71,8 +68,8 @@ def run_migrations_online():
     and associate a connection with the context.
 
     """
-    conf = config.get_section(config.config_ini_section)
-    conf["sqlalchemy.url"] = conf["sqlalchemy.url"]
+    conf = config.get_section(config.config_ini_section) or {}
+    conf["sqlalchemy.url"] = settings.asyncpg.DSN
     connectable = engine_from_config(
         conf,
         prefix="sqlalchemy.",

@@ -1,21 +1,93 @@
+import dataclasses
 import logging.config
 import sys
-from typing import Any
+from typing import Any, cast
 
 import ujson
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings
 
 from .app import AppConfig
-from .log import LogConfig, Metrics
+from .asyncpg import AsyncpgSqlaConfig
+from .log import APM, LogConfig, Metrics, PodInfo
+from .storage import FilePathStorageConfig
 
 
-class Settings(BaseSettings):
-    app: AppConfig = AppConfig()
-    log: LogConfig = LogConfig()
-    metrics: Metrics = Metrics()
+class ConfigurationError(RuntimeError):
+
+    """Raised when required settings are missing or invalid."""
 
 
-settings = Settings()
+@dataclasses.dataclass
+class Settings:
+    app: AppConfig
+    log: LogConfig
+    apm: APM
+    pod: PodInfo
+    asyncpg: AsyncpgSqlaConfig
+    storage: FilePathStorageConfig
+    metrics: Metrics
+
+
+def _env_name(config_cls: type[BaseSettings], field_name: str) -> str:
+    prefix = str(config_cls.model_config.get("env_prefix") or "")
+    return f"{prefix}{field_name}".upper()
+
+
+def _load(
+    config_cls: type[BaseSettings],
+    missing: list[str],
+    invalid: list[str],
+) -> BaseSettings | None:
+    try:
+        return config_cls()
+    except ValidationError as exc:
+        for error in exc.errors(include_url=False):
+            field_name = str(error["loc"][0])
+            env_name = _env_name(config_cls, field_name)
+            if error["type"] == "missing":
+                missing.append(env_name)
+            else:
+                invalid.append(f"{env_name}: {error['msg']}")
+        return None
+
+
+def load_settings() -> Settings:
+    missing: list[str] = []
+    invalid: list[str] = []
+
+    app = _load(AppConfig, missing, invalid)
+    log = _load(LogConfig, missing, invalid)
+    apm = _load(APM, missing, invalid)
+    pod = _load(PodInfo, missing, invalid)
+    asyncpg = _load(AsyncpgSqlaConfig, missing, invalid)
+    storage = _load(FilePathStorageConfig, missing, invalid)
+
+    if missing or invalid:
+        details: list[str] = []
+        if missing:
+            details.append(f"missing required settings: {', '.join(missing)}")
+        if invalid:
+            details.append(f"invalid settings: {', '.join(invalid)}")
+        message = f"Configuration error: {'; '.join(details)}"
+        raise ConfigurationError(message)
+
+    return Settings(
+        app=cast("AppConfig", app),
+        log=cast("LogConfig", log),
+        apm=cast("APM", apm),
+        pod=cast("PodInfo", pod),
+        asyncpg=cast("AsyncpgSqlaConfig", asyncpg),
+        storage=cast("FilePathStorageConfig", storage),
+        metrics=Metrics(),
+    )
+
+
+try:
+    settings = load_settings()
+except ConfigurationError as exc:
+    sys.stderr.write(f"{exc}\n")
+    raise SystemExit(1) from None
 
 
 class JSONFormatter(logging.Formatter):
@@ -72,7 +144,9 @@ CONFIG_DICT: dict = dict(  # pylint: disable=use-dict-literal  # noqa: C408
             "params": {
                 "ensure_ascii": False,
             },
-            "extra": settings.log.EXTRA,
+            "extra": {
+                "pod": settings.pod.model_dump(),
+            },
         },
     },
 )

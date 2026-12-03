@@ -1,18 +1,11 @@
 import shutil
 from pathlib import Path
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
 from src.domain.interface.storage import IStorageDAO
+from src.settings import settings
 
 
-class FilePathStorageConfig(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="FP_STORAGE_", env_file=".env", extra="ignore")
-    ROOT: str = "/www/media"
-
-
-_config = FilePathStorageConfig()
-_root = Path(_config.ROOT)
+_root = Path(settings.storage.ROOT)
 
 
 class FilePathStorageDAO(IStorageDAO):

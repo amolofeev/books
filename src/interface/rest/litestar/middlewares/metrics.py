@@ -24,8 +24,8 @@ class PrometheusMiddleware(AbstractMiddleware):
 
         labels: dict[str, str] = {
             "service": settings.app.NAME,
-            "node": settings.log.pod.node or "",
-            "image": settings.log.pod.image or "",
+            "node": settings.pod.node or "",
+            "image": settings.pod.image or "",
             "path": path_to_route_name(scope["app"], scope["path"]),
             "method": scope["method"],
         }

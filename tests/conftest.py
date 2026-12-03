@@ -9,17 +9,17 @@ from alembic.config import Config as AlembicConfig
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 
 from src.di.container import Container, UnitOfWork, init_container
-from src.di.sqlalchemy_asyncpg import config as asyncpg_config
+from src.settings import settings
 
 
 @pytest.fixture(scope="session", autouse=True)
 async def migrations_config(worker_id) -> AlembicConfig:
 
-    parsed = urlparse(asyncpg_config.DSN)
+    parsed = urlparse(settings.asyncpg.DSN)
     new_database_name = f"{parsed.path}_{worker_id}"
     parsed = parsed._replace(path=new_database_name)
 
-    connection = psycopg2.connect(asyncpg_config.DSN)
+    connection = psycopg2.connect(settings.asyncpg.DSN)
     connection.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
     cursor = connection.cursor()
     try:
@@ -29,7 +29,7 @@ async def migrations_config(worker_id) -> AlembicConfig:
     finally:
         cursor.close()
         connection.close()
-    asyncpg_config.DSN = parsed.geturl()
+    settings.asyncpg.DSN = parsed.geturl()
     config = AlembicConfig("alembic.ini")
     config.set_main_option("sqlalchemy.url", parsed.geturl())
     return config
