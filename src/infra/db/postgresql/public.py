@@ -2,7 +2,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID
 
 
-# TODO: https://stackoverflow.com/questions/53523529/alembic-revision-autogenerate-produces-redundant-foreign-key-migrations
+# See: https://stackoverflow.com/q/53523529
 meta = sa.MetaData(schema="public")
 
 

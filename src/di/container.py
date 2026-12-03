@@ -1,10 +1,10 @@
 # pylint: disable=c-extension-no-member
 import dataclasses
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-# import os
-# import pathlib
 from typing import Any
 
+import asyncpg
 from dependency_injector import containers, providers
 
 from src.di.sqlalchemy_asyncpg import AsyncpgSQLAContainer
@@ -36,7 +36,7 @@ class UnitOfWork:
     storage: IStorageDAO
 
     @asynccontextmanager
-    async def connection(self):
+    async def connection(self) -> AsyncIterator[asyncpg.Connection]:
         async with self.pg_pool.acquire(timeout=pg_config.POOL_TIMEOUT) as conn:
             _token = PGConnection.set(conn)
             yield conn
@@ -73,10 +73,12 @@ class Container(containers.DeclarativeContainer):
     )
 
 
-async def init_container(**kwargs) -> Container:
+async def init_container(**kwargs: Any) -> Container:
     defaults = {
         **kwargs,
     }
     container = Container(**defaults)
-    await container.init_resources()
+    resources = container.init_resources()
+    if resources is not None:
+        await resources
     return container

@@ -1,4 +1,3 @@
-# ruff: noqa: ARG001, S101
 
 import sqlalchemy as sa
 

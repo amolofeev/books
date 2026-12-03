@@ -1,8 +1,6 @@
 from litestar import Router, get
 from litestar.response import Response, Template
 
-from src.domain.services.book import get_list_by_category_id
-from src.domain.services.category import get_default_category
 from src.settings import settings
 
 from .authors import AuthorsHandler
@@ -18,22 +16,22 @@ async def index() -> Template:
 
 
 @get("/healthcheck")
-async def healthcheck() -> dict:  # noqa: RUF029
+async def healthcheck() -> dict:
     return {}
 
 
 @get("/liveness")
-async def liveness() -> dict:  # noqa: RUF029
+async def liveness() -> dict:
     return {}
 
 
 @get("/readiness")
-async def readiness() -> dict:  # noqa: RUF029
+async def readiness() -> dict:
     return {}
 
 
 @get("/metrics")
-async def metrics() -> Response[bytes]:  # noqa: RUF029
+async def metrics() -> Response[bytes]:
     body, headers = settings.metrics.render()
     return Response(
         body,

@@ -8,22 +8,12 @@
 #requires = ["poetry-core>=1.0.0"]
 #build-backend = "poetry.core.masonry.api"
 [project]
+name = "books"
 requires-python = ">=3.14"
-
-[tool.isort]
-profile = "hug"
-src_paths = ["tests", "src"]
-line_length = 120
-multi_line_output = 3
-include_trailing_comma = true
-lines_after_imports = 2
-use_parentheses = false
-from_first = false
-sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
-default_section = "THIRDPARTY"
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 preview = false  # disable unstable rules and fixes (by default)
@@ -94,12 +84,24 @@ ignore = [
     "D102", # Missing docstring in public method
     "D103", # Missing docstring in public function
     "D104", # Missing docstring in public package
+    "D106", # Missing docstring in public nested class
     "D107", # Missing docstring in `...`
     "D211", # no-blank-line-before-class
     "D213", # multi-line-summary-second-line
+    "D417", # Missing argument descriptions in the docstring
     "DOC402", # `yield` is not documented in docstring
-    "TCH001", # Move application import `...` into a type-checking block
+    "TC001", # Move application import into a type-checking block
+    "TC002", # Move third-party import into a type-checking block
+    "TC003", # Move standard library import into a type-checking block
+    "S104", # Possible binding to all interfaces
+    "S311", # Standard pseudo-random generators are not suitable for cryptographic purposes
+    "S324", # Probable use of insecure hash functions in `hashlib`
 ]
 
 [tool.ruff.lint.isort]
-no-sections = false
+known-first-party = ["src"]
+lines-after-imports = 2
+
+
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = true

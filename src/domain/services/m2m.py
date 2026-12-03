@@ -50,7 +50,7 @@ async def set_categories_for_book(
     book_id: uuid.UUID | str,
     categories: list[int],
     uow: UnitOfWork = Provide["uow"],
-):
+) -> None:
     async with uow.connection() as conn, conn.transaction():
         return await uow.m2m_category_book.set_categories_for_book(
             book_id,

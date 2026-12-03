@@ -4,7 +4,7 @@ from src.domain.interface.storage import IStorageDAO
 
 
 class StorageRepository(IStorageDAO):
-    def __init__(self, dao: IStorageDAO):
+    def __init__(self, dao: IStorageDAO) -> None:
         self._dao = dao
 
     async def save_file(self, file: Path, bucket: str, key: str) -> str:

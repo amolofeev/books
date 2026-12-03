@@ -1,5 +1,6 @@
 import logging.config
 import sys
+from typing import Any
 
 import ujson
 from pydantic_settings import BaseSettings
@@ -18,7 +19,7 @@ settings = Settings()
 
 
 class JSONFormatter(logging.Formatter):
-    def __init__(self, *args, params: dict | None = None, extra: dict | None = None, **kwargs) -> None:
+    def __init__(self, *args: Any, params: dict | None = None, extra: dict | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._params = params.copy() if params else {}
         self._extra = extra.copy() if extra else {}

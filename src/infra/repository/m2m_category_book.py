@@ -4,7 +4,7 @@ from src.domain.interface.m2m_category_book import IM2MCategoryBookDAO
 
 
 class M2MCategoryBookRepository(IM2MCategoryBookDAO):
-    def __init__(self, dao: IM2MCategoryBookDAO):
+    def __init__(self, dao: IM2MCategoryBookDAO) -> None:
         self._dao = dao
 
     async def create(self, category_id: int, book_id: uuid.UUID | str) -> None:

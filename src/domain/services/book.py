@@ -1,5 +1,6 @@
 import uuid
 from pathlib import Path
+from typing import Any
 
 from dependency_injector.wiring import Provide, inject
 from sqlalchemy.exc import NoResultFound
@@ -56,7 +57,7 @@ async def update_book(
     book_id: uuid.UUID | str,
     *,
     uow: UnitOfWork = Provide["uow"],
-    **kwargs,
+    **kwargs: Any,
 ) -> BookAggregateDTO:
     async with uow.connection() as conn, conn.transaction():
         await uow.book.update_book(book_id, **kwargs)

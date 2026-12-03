@@ -1,5 +1,5 @@
+import asyncio
 import hashlib
-import os.path
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -15,13 +15,15 @@ class IStorageDAO(ABC):
     async def exists(self, key: str) -> bool: ...
 
     async def get_file_ext(self, file: Path) -> str:
-        _, ext = os.path.splitext(file)
-        return ext
+        return file.suffix
 
     async def generate_hash(self, file: Path) -> str:
-        # TODO: you don't belong here
+        return await asyncio.to_thread(self._hash_file, file)
+
+    @staticmethod
+    def _hash_file(file: Path) -> str:
         md5sum = hashlib.md5()
-        with open(file, "rb") as fp:
+        with file.open("rb") as fp:
             while chunk := fp.read(4096):
                 md5sum.update(chunk)
         return md5sum.hexdigest()

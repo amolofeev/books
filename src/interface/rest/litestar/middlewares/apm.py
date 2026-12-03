@@ -1,6 +1,6 @@
 import functools
 import urllib.parse
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any
 
 from src.interface.rest.litestar.middlewares.common import path_to_route_name
 
@@ -16,9 +16,9 @@ from elasticapm.utils import default_ports, encoding
 from elasticapm.utils.disttracing import TraceParent
 
 
-def wrap_send(send, middleware):
+def wrap_send(send: ASGISendCallable, middleware: ASGITracingMiddleware) -> ASGISendCallable:
     @functools.wraps(send)
-    async def wrapped_send(message) -> None:
+    async def wrapped_send(message: dict) -> None:
         if message.get("type") == "http.response.start":
             await set_context(lambda: middleware.get_data_from_response(message, constants.TRANSACTION), "response")
             result = "HTTP {}xx".format(message["status"] // 100)
@@ -32,7 +32,7 @@ def wrap_send(send, middleware):
 class ASGITracingMiddleware:
     __slots__ = ("_app", "client")
 
-    def __init__(self, app: "ASGIApplication", **options) -> None:
+    def __init__(self, app: ASGIApplication, **options: Any) -> None:
         self._app = app
         client = get_client()
         if not client:
@@ -41,7 +41,7 @@ class ASGITracingMiddleware:
         if self.client.config.instrument and self.client.config.enabled:
             instrument()
 
-    async def __call__(self, scope: "Scope", receive: "ASGIReceiveCallable", send: "ASGISendCallable") -> None:
+    async def __call__(self, scope: Scope, receive: ASGIReceiveCallable, send: ASGISendCallable) -> None:
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
@@ -67,7 +67,7 @@ class ASGITracingMiddleware:
                 body = str(body_raw, errors="ignore")
 
                 # Dispatch to the ASGI callable
-                async def new_wrapped_receive() -> Any:
+                async def new_wrapped_receive() -> Any:  # noqa: ANN401
                     if messages:
                         return messages.pop(0)
 
@@ -80,18 +80,18 @@ class ASGITracingMiddleware:
 
         try:
             await self._app(scope, wrapped_receive, send)
-            elasticapm.set_transaction_outcome(constants.OUTCOME.SUCCESS, override=False)
-        except BaseException as exc:  # noqa: BLE001
+            elasticapm.set_transaction_outcome(constants.OUTCOME.SUCCESS, override=False)  # type: ignore[attr-defined]
+        except BaseException as exc:
             self.client.capture_exception()
             elasticapm.set_transaction_result("HTTP 5xx", override=False)
-            elasticapm.set_transaction_outcome(constants.OUTCOME.FAILURE, override=True)
+            elasticapm.set_transaction_outcome(constants.OUTCOME.FAILURE, override=True)  # type: ignore[attr-defined]
             elasticapm.set_context({"status_code": 500}, "response")
             raise exc from None
         finally:
             self.client.end_transaction()
 
-    def get_headers(self, scope_or_message: Union["Scope", "ASGISendEvent"]) -> dict[str, str]:
-        headers = {}
+    def get_headers(self, scope_or_message: Scope | ASGISendEvent) -> dict[str, str]:
+        headers: dict[str, str] = {}
         for k, v in scope_or_message.get("headers", {}):
             key = k.decode("latin1")
             val = v.decode("latin1")
@@ -101,7 +101,7 @@ class ASGITracingMiddleware:
                 headers[key] = val
         return headers
 
-    def get_url(self, scope: "Scope", host: str | None = None) -> tuple[str, dict[str, str]]:
+    def get_url(self, scope: Scope, host: str | None = None) -> tuple[str, dict[str, str]]:
         url_dict = {}
         scheme = scope.get("scheme", "http")
         server = scope.get("server", None)
@@ -119,10 +119,7 @@ class ASGITracingMiddleware:
             if port:
                 url_dict["port"] = port
             default_port = default_ports.get(scheme, None)
-            if port != default_port:
-                url = f"{scheme}://{host}:{port}{path}"
-            else:
-                url = f"{scheme}://{host}{path}"
+            url = f"{scheme}://{host}:{port}{path}" if port != default_port else f"{scheme}://{host}{path}"
         else:
             url = path
         qs = scope.get("query_string")
@@ -133,7 +130,7 @@ class ASGITracingMiddleware:
         url_dict["full"] = encoding.keyword_field(url)
         return url, url_dict
 
-    def get_ip(self, scope: "Scope", headers: dict) -> str | None:
+    def get_ip(self, scope: Scope, headers: dict) -> str | None:
         x_forwarded_for = headers.get("x-forwarded-for")
         remote_addr = headers.get("remote-addr")
         ip: str | None = None
@@ -145,8 +142,8 @@ class ASGITracingMiddleware:
             ip = scope.get("client")[0]
         return ip
 
-    async def get_data_from_request(self, scope: "Scope", event_type: str, body: str | None) -> dict:
-        """Loads data from incoming request for APM capturing.
+    async def get_data_from_request(self, scope: Scope, event_type: str, body: str | None) -> dict:
+        """Load data from incoming request for APM capturing.
 
         Args:
             request (Request)
@@ -168,13 +165,12 @@ class ASGITracingMiddleware:
             result["headers"] = headers
         if body and self.client.config.capture_body in {"all", event_type}:
             result["body"] = body
-        url, url_dict = self.get_url(scope)  # noqa: F841
+        _url, url_dict = self.get_url(scope)
         result["url"] = url_dict
-
         return result
 
-    async def get_data_from_response(self, message: dict, event_type: str) -> dict:
-        """Loads data from response for APM capturing.
+    async def get_data_from_response(self, message: dict, _event_type: str) -> dict:
+        """Load data from response for APM capturing.
 
         Args:
             message (dict)

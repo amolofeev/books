@@ -12,7 +12,6 @@ psycopg2-binary
 alembic
 SQLAlchemy
 SQLAlchemy-JSONField
-sqlalchemy-stubs
 
 # metrics / telemetry
 aioprometheus
@@ -31,7 +30,6 @@ pytest-mock
 factory-boy
 
 # linters
-isort
 mypy
 mypy-extensions
 pylint

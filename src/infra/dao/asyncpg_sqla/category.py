@@ -36,7 +36,7 @@ class CategoryAsyncpgSQLADAO(ICategoryDAO):
         recursive_q = topq.union(bottomq)
         query = (
             sa.select(
-                recursive_q
+                recursive_q,
             )
             .order_by(recursive_q.c.name)
         )
@@ -53,6 +53,42 @@ class CategoryAsyncpgSQLADAO(ICategoryDAO):
         row = await conn.fetchrow(stmt)
         return msgspec.convert(row, CategoryDTO)
 
+    async def rename(self, category_id: int, name: str) -> None:
+        conn = PGConnection.get()
+        stmt = (
+            sa.update(category)
+            .where(category.c.id == category_id)
+            .values(name=name)
+        )
+        await conn.execute(stmt)
+
+    async def change_parent(self, category_id: int, parent_id: int | None) -> None:
+        conn = PGConnection.get()
+        stmt = (
+            sa.update(category)
+            .where(category.c.id == category_id)
+            .values(parent_id=parent_id)
+        )
+        await conn.execute(stmt)
+
+    async def delete(self, category_id: int) -> None:
+        conn = PGConnection.get()
+        stmt = (
+            sa.delete(category)
+            .where(category.c.id == category_id)
+        )
+        await conn.execute(stmt)
+
+    async def get_list_by_parent_id(self, parent_id: int | None) -> list[CategoryDTO]:
+        conn = PGConnection.get()
+        stmt = sa.select(category).order_by(category.c.name)
+        if parent_id is None:
+            stmt = stmt.where(category.c.parent_id.is_(None))
+        else:
+            stmt = stmt.where(category.c.parent_id == parent_id)
+        rows = await conn.fetch(stmt)
+        return msgspec.convert(rows, list[CategoryDTO])
+
     async def get_list_by_book_id(self, book_id: uuid.UUID | str) -> list[CategoryDTO]:
         conn = PGConnection.get()
         stmt = (
@@ -63,15 +99,15 @@ class CategoryAsyncpgSQLADAO(ICategoryDAO):
         rows = await conn.fetch(stmt)
         return msgspec.convert(rows, list[CategoryDTO])
 
-    async def _exists(self, where) -> bool:
+    async def _exists(self, where: sa.ColumnElement[bool]) -> bool:
         conn = PGConnection.get()
         stmt = (
             sa.select(
                 sa.exists(
                     sa.select(category.c.id)
                     .where(where)
-                    .limit(1)
-                )
+                    .limit(1),
+                ),
             )
         )
         return await conn.fetchval(stmt)

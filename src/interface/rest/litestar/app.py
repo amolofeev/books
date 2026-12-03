@@ -1,6 +1,7 @@
 import logging.config
 from contextvars import ContextVar
 from pathlib import Path
+from typing import Any
 
 from jinja2 import FileSystemLoader, select_autoescape
 from jinja2.environment import Environment
@@ -34,20 +35,21 @@ jinja2_env = Environment(
 
 
 class ExceptionFilter(logging.Filter):
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.excluded = [MethodNotAllowedException, NotFoundException]
 
-    def filter(self, record) -> bool:
+    def filter(self, record: logging.LogRecord) -> bool:
         if record.exc_info:
-            etype, _, _ = record.exc_info
-            for excluded_exception in self.excluded:
-                if issubclass(etype, excluded_exception):
-                    return False
+            etype = record.exc_info[0]
+            if etype is not None:
+                for excluded_exception in self.excluded:
+                    if issubclass(etype, excluded_exception):
+                        return False
         return True
 
 
-container: ContextVar["Container"] = ContextVar("Container")
+container: ContextVar[Container] = ContextVar("Container")
 
 
 async def startup() -> None:
@@ -56,9 +58,11 @@ async def startup() -> None:
     )
 
 
-async def shutdown():
+async def shutdown() -> None:
     c = container.get()
-    await c.shutdown_resources()
+    resources = c.shutdown_resources()
+    if resources is not None:
+        await resources
 
 
 app = Litestar(
@@ -70,23 +74,17 @@ app = Litestar(
         htmx_router,
     ],
     middleware=[
-        # TODO: middlewares can"t handle 404, 405
+        # NOTE: middlewares can't handle 404, 405
         ASGITracingMiddleware,
         PrometheusMiddleware,
     ],
     template_config=TemplateConfig(
         instance=JinjaTemplateEngine.from_environment(jinja2_env),
     ),
-    # TODO: remove logging_config. useless anymore?
     logging_config=LoggingConfig(
         log_exceptions="always",
         configure_root_logger=False,
         handlers={
-            # "queue_listener": {
-            #     "class": "litestar.logging.standard.QueueListenerHandler",
-            #     "level": settings.settings.log.LEVEL,
-            #     "formatter": settings.settings.log.FORMATTER,
-            # },
             **settings.CONFIG_DICT["handlers"],
         },
         formatters=settings.CONFIG_DICT["formatters"],

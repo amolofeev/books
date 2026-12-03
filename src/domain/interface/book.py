@@ -1,5 +1,6 @@
 import uuid
 from abc import ABC, abstractmethod
+from typing import Any
 
 from src.domain.dto.book import BookDTO
 
@@ -15,10 +16,13 @@ class IBookDAO(ABC):
     async def get_by_id(self, book_id: uuid.UUID | str) -> BookDTO: ...
 
     @abstractmethod
-    async def update_book(self, book_id: uuid.UUID | str, /, **kwargs) -> None: ...
+    async def update_book(self, book_id: uuid.UUID | str, /, **kwargs: Any) -> None: ...
 
     @abstractmethod
     async def delete_book(self, book_id: uuid.UUID | str) -> None: ...
+
+    @abstractmethod
+    async def get_list(self) -> list[BookDTO]: ...
 
     @abstractmethod
     async def get_list_by_category_id(self, category_id: int) -> list[BookDTO]: ...

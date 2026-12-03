@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 import msgspec
 import sqlalchemy as sa
@@ -21,7 +22,7 @@ class BookAsyncpgSQLADAO(IBookDAO):
 
         return book_dto
 
-    async def update_book(self, book_id: uuid.UUID | str, /, **kwargs) -> None:
+    async def update_book(self, book_id: uuid.UUID | str, /, **kwargs: Any) -> None:
         conn = PGConnection.get()
         stmt = (
             sa.update(book)
@@ -35,7 +36,7 @@ class BookAsyncpgSQLADAO(IBookDAO):
         stmt = (
             sa.select(
                 sa.exists()
-                .where(book.c.id == book_id)
+                .where(book.c.id == book_id),
             )
         )
         return await conn.fetchval(stmt)
@@ -68,6 +69,12 @@ class BookAsyncpgSQLADAO(IBookDAO):
             .where(m2m_author_book.c.author_id == author_id)
             .order_by(book.c.title)
         )
+        rows = await conn.fetch(stmt)
+        return msgspec.convert(rows, list[BookDTO])
+
+    async def get_list(self) -> list[BookDTO]:
+        conn = PGConnection.get()
+        stmt = sa.select(book).order_by(book.c.title)
         rows = await conn.fetch(stmt)
         return msgspec.convert(rows, list[BookDTO])
 

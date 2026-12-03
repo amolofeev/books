@@ -1,5 +1,5 @@
-# ruff: noqa: PLR6301
 import tempfile
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
@@ -46,7 +46,7 @@ class BooksHandler(Controller):
                 file.write(chunk)
             while chunk := await data["cover"].read(4096):
                 cover.write(chunk)
-        return await create_book(file.name, cover.name)
+        return await create_book(Path(file.name), Path(cover.name))
 
     @get(path="/{book_id:uuid}/")
     async def book_detail(self, book_id: UUID) -> Template:

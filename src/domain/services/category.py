@@ -7,7 +7,7 @@ from src.domain.dto.category import CategoryDTO
 @inject
 async def create_category(
     name: str,
-    parent_id: int = None,
+    parent_id: int | None = None,
     uow: UnitOfWork = Provide["uow"],
 ) -> CategoryDTO:
     async with uow.connection():
@@ -18,9 +18,8 @@ async def create_category(
 async def get_category_list(
     uow: UnitOfWork = Provide["uow"],
 ) -> list[CategoryDTO]:
-    async with uow.connection() as conn:
-        async with conn.transaction():
-            return await uow.category.get_list()
+    async with uow.connection() as conn, conn.transaction():
+        return await uow.category.get_list()
 
 
 @inject

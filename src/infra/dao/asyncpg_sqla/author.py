@@ -28,3 +28,20 @@ class AuthorAsyncpgSQLADAO(IAuthorDAO):
         )
         rows = await conn.fetch(stmt)
         return msgspec.convert(rows, list[AuthorDTO])
+
+    async def update_author(self, author_id: int, name: str) -> None:
+        conn = PGConnection.get()
+        stmt = (
+            sa.update(author)
+            .where(author.c.id == author_id)
+            .values(name=name)
+        )
+        await conn.execute(stmt)
+
+    async def delete_author(self, author_id: int) -> None:
+        conn = PGConnection.get()
+        stmt = (
+            sa.delete(author)
+            .where(author.c.id == author_id)
+        )
+        await conn.execute(stmt)

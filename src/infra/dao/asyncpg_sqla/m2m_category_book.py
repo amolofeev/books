@@ -34,7 +34,7 @@ class M2MCategoryBookAsyncpgSQLADAO(IM2MCategoryBookDAO):
                     [
                         {"book_id": book_id, "category_id": category_id}
                         for category_id in categories
-                    ]
+                    ],
                 )
             )
             await conn.execute(add_stmt)
