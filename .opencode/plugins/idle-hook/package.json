@@ -1,0 +1,14 @@
+{
+  "name": "idle-hook",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./rpc": "./contract.ts",
+    "./tui": "./tui.tsx"
+  },
+  "dependencies": {
+    "@opencode/plugin": "latest",
+    "solid-js": "^1.9.0"
+  }
+}

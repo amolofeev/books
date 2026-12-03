@@ -6,3 +6,4 @@ media/
 !.pylintrc
 !.infra
 !.env.template
+!.opencode

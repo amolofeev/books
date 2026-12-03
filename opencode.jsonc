@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "-idle-hook",
+    {
+      "package": "./.opencode/plugins/idle-hook",
+      "options": {
+        "gates": [
+          { "label": "ruff-check", "command": "docker-compose run --rm backend tox -e ruff-check" },
+          { "label": "mypy", "command": "docker-compose run --rm backend tox -e mypy" },
+          { "label": "pylint", "command": "docker-compose run --rm backend tox -e pylint" },
+          { "label": "tests", "command": "docker-compose run --rm backend tox -e tests" },
+          { "label": "tests-pgbouncer", "command": "docker-compose run --rm backend tox -e tests-pgbouncer" }
+        ]
+      }
+    }
+  ]
+}
