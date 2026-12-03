@@ -1,4 +1,3 @@
-import os
 from collections.abc import AsyncGenerator
 from urllib.parse import urlparse
 
@@ -20,7 +19,7 @@ async def migrations_config(worker_id) -> AlembicConfig:
     new_database_name = f"{parsed.path}_{worker_id}"
     parsed = parsed._replace(path=new_database_name)
 
-    connection = psycopg2.connect(os.getenv("ASYNCPG_ADMIN_DSN", asyncpg_config.DSN))
+    connection = psycopg2.connect(asyncpg_config.DSN)
     connection.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
     cursor = connection.cursor()
     try:
