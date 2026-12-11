@@ -105,3 +105,9 @@ lines-after-imports = 2
 
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true
+
+[tool.bandit]
+exclude_dirs = ["tests", "migrations"]
+skips = [
+    "B311", # random — согласовано с ruff S311 (тестовый контроллер эмуляции latency)
+]

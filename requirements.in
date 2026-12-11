@@ -34,6 +34,7 @@ mypy
 mypy-extensions
 pylint
 ruff
+bandit
 
 # ???
 httpx

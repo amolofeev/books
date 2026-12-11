@@ -22,7 +22,7 @@ class IStorageDAO(ABC):
 
     @staticmethod
     def _hash_file(file: Path) -> str:
-        md5sum = hashlib.md5()
+        md5sum = hashlib.md5(usedforsecurity=False)
         with file.open("rb") as fp:
             while chunk := fp.read(4096):
                 md5sum.update(chunk)
