@@ -107,7 +107,8 @@ lines-after-imports = 2
 allow-star-arg-any = true
 
 [tool.bandit]
-exclude_dirs = ["tests", "migrations"]
+exclude_dirs = ["migrations"]
 skips = [
+    "B101", # assert — согласовано с ruff, где S101 игнорируется по умолчанию (assert в тестах)
     "B311", # random — согласовано с ruff S311 (тестовый контроллер эмуляции latency)
 ]
