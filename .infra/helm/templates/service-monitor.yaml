@@ -11,6 +11,13 @@ spec:
     - interval: 15s
       path: /metrics
       port: http
+      relabelings:
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_node_name]
+          target_label: node
   selector:
     matchLabels:
       app.kubernetes.io/instance: {{ .Values.app.name }}

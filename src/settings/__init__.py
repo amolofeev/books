@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings
 
 from .app import AppConfig
 from .asyncpg import AsyncpgSqlaConfig
-from .log import APM, LogConfig, Metrics, PodInfo
+from .log import APM, LogConfig, Metrics
 from .storage import FilePathStorageConfig
 
 
@@ -23,7 +23,6 @@ class Settings:
     app: AppConfig
     log: LogConfig
     apm: APM
-    pod: PodInfo
     asyncpg: AsyncpgSqlaConfig
     storage: FilePathStorageConfig
     metrics: Metrics
@@ -59,7 +58,6 @@ def load_settings() -> Settings:
     app = _load(AppConfig, missing, invalid)
     log = _load(LogConfig, missing, invalid)
     apm = _load(APM, missing, invalid)
-    pod = _load(PodInfo, missing, invalid)
     asyncpg = _load(AsyncpgSqlaConfig, missing, invalid)
     storage = _load(FilePathStorageConfig, missing, invalid)
 
@@ -76,7 +74,6 @@ def load_settings() -> Settings:
         app=cast("AppConfig", app),
         log=cast("LogConfig", log),
         apm=cast("APM", apm),
-        pod=cast("PodInfo", pod),
         asyncpg=cast("AsyncpgSqlaConfig", asyncpg),
         storage=cast("FilePathStorageConfig", storage),
         metrics=Metrics(),
@@ -143,9 +140,6 @@ CONFIG_DICT: dict = dict(  # pylint: disable=use-dict-literal  # noqa: C408
             "()": JSONFormatter,
             "params": {
                 "ensure_ascii": False,
-            },
-            "extra": {
-                "pod": settings.pod.model_dump(),
             },
         },
     },

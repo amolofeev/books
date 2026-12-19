@@ -14,8 +14,6 @@ REQUIRED_ENV = {
     "LOG_LEVEL": "INFO",
     "LOG_FORMATTER": "json",
     "ELASTIC_APM_ENABLED": "false",
-    "POD_NODE": "",
-    "POD_IMAGE": "",
     "ASYNCPG_DSN": "postgresql://postgres:postgres@postgres:5432/postgres",
     "ASYNCPG_CONNECTION_TIMEOUT": "1",
     "ASYNCPG_MIN_POOL_SIZE": "1",
@@ -42,7 +40,6 @@ def test_settings_load_with_full_environment(monkeypatch: pytest.MonkeyPatch, tm
     settings = load_settings()
 
     assert settings.app.NAME == "books-test"
-    assert settings.pod.node == ""
     expected_dsn = REQUIRED_ENV["ASYNCPG_DSN"]
     assert expected_dsn == settings.asyncpg.DSN
     assert settings.storage.ROOT == "media"

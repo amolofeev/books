@@ -2,12 +2,6 @@ import aioprometheus
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class PodInfo(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="POD_", env_file=".env", extra="ignore")
-    node: str
-    image: str
-
-
 class APM(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="ELASTIC_APM_", env_file=".env", extra="ignore")
     ENABLED: bool

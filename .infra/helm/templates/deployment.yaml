@@ -33,12 +33,6 @@ spec:
               value: {{ .Values.app.name }}
             - name: APP_ENVIRONMENT
               value: {{ .Release.Namespace }}
-            - name: POD_IMAGE
-              value: {{ .Values.app.image }}
-            - name: POD_NODE
-              valueFrom:
-                fieldRef:
-                  fieldPath: spec.nodeName
             {{ toYaml .Values.app.env | nindent 12 }}
       containers:
         - name: {{ .Values.app.name }}
@@ -48,12 +42,6 @@ spec:
               value: {{ .Values.app.name }}
             - name: APP_ENVIRONMENT
               value: {{ .Release.Namespace }}
-            - name: POD_IMAGE
-              value: {{ .Values.app.image }}
-            - name: POD_NODE
-              valueFrom:
-                fieldRef:
-                  fieldPath: spec.nodeName
             {{ toYaml .Values.app.env | nindent 12 }}
           ports:
             {{ toYaml .Values.app.ports | nindent 12 }}

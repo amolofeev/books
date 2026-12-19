@@ -23,3 +23,13 @@ scrape_configs:
 
     static_configs:
       - targets: [ 'backend:5000' ]
+
+    # Локальный аналог Kubernetes SD relabeling: инфраструктурные лейблы
+    # навешивает система сбора, а не приложение.
+    metric_relabel_configs:
+      - target_label: pod
+        replacement: backend
+      - target_label: namespace
+        replacement: localhost
+      - target_label: node
+        replacement: localhost
