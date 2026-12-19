@@ -31,7 +31,7 @@ async def migrations_config(worker_id) -> AlembicConfig:
         connection.close()
     settings.asyncpg.DSN = parsed.geturl()
     config = AlembicConfig("alembic.ini")
-    config.set_main_option("sqlalchemy.url", parsed.geturl())
+    config.set_main_option("sqlalchemy.url", parsed._replace(scheme="postgresql+psycopg2").geturl())
     return config
 
 

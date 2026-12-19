@@ -39,6 +39,6 @@ class TestHandler(Controller):
         return Response(None, status_code=status_code)
 
     @delete(path="/delete/{status_code:int}/{slow_percent:float}/{latency_multiply:float}", status_code=204)
-    async def delete(self, status_code: int, slow_percent: float, latency_multiply: float) -> Response:
+    async def delete(self, status_code: int, slow_percent: float, latency_multiply: float) -> Response[None]:
         await _delay(slow_percent, latency_multiply)
         return Response(None, status_code=status_code)

@@ -8,6 +8,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+from sqlalchemy.engine import make_url
 
 from src.infra.db.postgresql import public
 from src.settings import settings
@@ -31,6 +32,14 @@ target_metadata = (
 )
 
 
+def _migration_url() -> str:
+    # Начиная с SQLAlchemy 2.1 драйвер postgresql:// по умолчанию — psycopg (v3),
+    # а для синхронных миграций используется psycopg2-binary.
+    return make_url(settings.asyncpg.DSN).set(drivername="postgresql+psycopg2").render_as_string(
+        hide_password=False,
+    )
+
+
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
@@ -50,7 +59,7 @@ def run_migrations_offline():
 
     """
     context.configure(
-        url=settings.asyncpg.DSN,
+        url=_migration_url(),
         target_metadata=target_metadata,
         literal_binds=True,
         include_schemas=True,
@@ -69,7 +78,7 @@ def run_migrations_online():
 
     """
     conf = config.get_section(config.config_ini_section) or {}
-    conf["sqlalchemy.url"] = settings.asyncpg.DSN
+    conf["sqlalchemy.url"] = _migration_url()
     connectable = engine_from_config(
         conf,
         prefix="sqlalchemy.",

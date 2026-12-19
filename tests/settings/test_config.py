@@ -80,7 +80,7 @@ def test_import_fails_with_clean_error(monkeypatch: pytest.MonkeyPatch, tmp_path
     env = {name: value for name, value in os.environ.items() if name.upper() not in required_names}
     env["PYTHONPATH"] = str(Path(__file__).resolve().parents[2])
 
-    result = subprocess.run(  # noqa: S603  # nosec B603
+    result = subprocess.run(  # nosec B603
         [sys.executable, "-c", "import src.settings"],
         capture_output=True,
         check=False,
